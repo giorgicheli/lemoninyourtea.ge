@@ -41,3 +41,8 @@ function Portfolio() {
 }
 
 createRoot(document.getElementById('root')).render(<Portfolio />);
+
+// Fast Refresh would leave the previous page's observers and frame loop running.
+if (import.meta.hot) {
+  import.meta.hot.on('vite:beforeUpdate', () => window.location.reload());
+}

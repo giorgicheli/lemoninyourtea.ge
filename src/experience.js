@@ -78,7 +78,7 @@ export function startExperience() {
     }
   }
 
-  // Build the letter animation once so the header and its mask share the same spacing.
+  // Build the letters before cloning the header so both layers share the same spacing.
   function flip(el) {
     if (el.querySelector('.letter')) return;
     const text = el.textContent;

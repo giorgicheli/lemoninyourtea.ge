@@ -1,3 +1,5 @@
+import { Ribbon } from './Ribbon';
+
 export function About() {
   return (
     <section id="my-background" className="about">
@@ -70,28 +72,17 @@ export function About() {
             data-span="0.54"
           />
         </svg>
-        <div
-          className="ribbon"
-          aria-label="Brand storytelling, Creative direction, Content strategy, Photo &amp; video production, Social content, Product features, Campaign creation"
-        >
-          <div className="moving" aria-hidden="true">
-            <div>
-              <span>Brand storytelling</span><span>Creative direction</span
-              ><span>Content strategy</span><span>Photo &amp; video production</span
-              ><span>Social content</span><span>Product features</span><span>Campaign creation</span>
-            </div>
-            <div>
-              <span>Brand storytelling</span><span>Creative direction</span
-              ><span>Content strategy</span><span>Photo &amp; video production</span
-              ><span>Social content</span><span>Product features</span><span>Campaign creation</span>
-            </div>
-            <div>
-              <span>Brand storytelling</span><span>Creative direction</span
-              ><span>Content strategy</span><span>Photo &amp; video production</span
-              ><span>Social content</span><span>Product features</span><span>Campaign creation</span>
-            </div>
-          </div>
-        </div>
+        <Ribbon
+          topics={[
+            'Brand storytelling',
+            'Creative direction',
+            'Content strategy',
+            'Photo & video production',
+            'Social content',
+            'Product features',
+            'Campaign creation',
+          ]}
+        />
       </div>
       <div className="orbits">
         <div className="orbit big" data-speed=".10">
