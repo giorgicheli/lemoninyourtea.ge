@@ -1,4 +1,4 @@
-const galleryData = {
+export const galleryData = {
   lemons: {
     title: 'Lemon in Your Tea.',
     images: ['v5', 3, 48, 50, 31, 39, 16],
@@ -148,7 +148,7 @@ const galleryData = {
     group: 'AI Creativity',
   },
 };
-const mediaLabels = {
+export const mediaLabels = {
   0: 'Candy cane and rings',
   1: 'Yellow garden chair and tulips',
   2: 'Mtatsminda in the snow',

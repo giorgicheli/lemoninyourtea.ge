@@ -1,4 +1,5 @@
-'use strict';
+import { galleryData, mediaLabels } from './portfolio.js';
+
 const $ = (query, parent = document) => parent.querySelector(query);
 const $$ = (query, parent = document) => [...parent.querySelectorAll(query)];
 const root = document.documentElement;
