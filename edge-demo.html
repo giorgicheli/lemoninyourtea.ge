@@ -1,0 +1,275 @@
+<!doctype html>
+<html class="smooth" lang="ka">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ჰორიზონტალური გაწელვა სქროლისას</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        background: #004a62;
+        color: #e8b297;
+        font:
+          16px/1.55 Arial,
+          sans-serif;
+        scrollbar-width: none;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        overflow: hidden;
+        background: repeating-linear-gradient(90deg, #e8b29750 0 1px, transparent 1px 8.333333%);
+      }
+      section {
+        display: grid;
+        place-items: center;
+        text-align: center;
+        min-height: 45vh;
+        padding: 2rem 0;
+        border-top: 1px solid #e8b29740;
+      }
+      h1 {
+        font-size: clamp(2rem, 6vw, 6rem);
+        margin: 0;
+        letter-spacing: -0.04em;
+      }
+      p {
+        padding: 0 4vw;
+        font-size: clamp(1rem, 1.7vw, 1.6rem);
+        max-width: 42em;
+        margin: 1rem auto 0;
+      }
+      b {
+        font-size: clamp(3rem, 12vw, 17rem);
+        line-height: 1;
+        letter-spacing: -0.05em;
+      }
+      form {
+        position: fixed;
+        z-index: 7;
+        top: 14vh;
+        left: 50%;
+        width: max-content;
+        max-width: 96vw;
+        transform: translateX(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding: 0.65rem 1rem;
+        background: #e8b297;
+        color: #003c51;
+        border-radius: 1.4rem;
+        font-size: 0.88rem;
+      }
+      label {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      input {
+        accent-color: #ae3220;
+        max-width: 24vw;
+      }
+      section:first-child {
+        padding: 34vh 0 8vh;
+      }
+      .lens-defs {
+        left: 0;
+        top: 0;
+        width: 100vw;
+        height: clamp(53px, 5.22vw, 14vh);
+        overflow: hidden;
+        position: fixed;
+        pointer-events: none;
+      }
+      .edge {
+        display: none;
+        position: fixed;
+        inset: auto 0 0;
+        z-index: 6;
+        height: clamp(53px, 5.22vw, 14vh);
+        pointer-events: none;
+        backdrop-filter: url(#stretchDown);
+      }
+      .edge.upper {
+        top: 0;
+        bottom: auto;
+        backdrop-filter: url(#stretchUp);
+      }
+      .smooth .edge.active {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <form>
+      <label
+        >ძალა <input id="power" type="range" min="0" max="40" value="29" /><output>29%</output></label
+      >
+      <label><input id="hold" type="checkbox" />ფიქსაცია</label>
+      <label><input id="up" type="checkbox" />ზედა კიდე</label>
+    </form>
+    <main>
+      <section>
+        <div>
+          <h1>სცადე სქროლი</h1>
+          <p>
+            დააკვირდი ვერტიკალურ ხაზებს. სწრაფად ჩამოსქროლე და შემდეგ ზემოთ დაბრუნდი. ფიქსაციით ეფექტს
+            გაჩერებულ კადრზეც ნახავ.
+          </p>
+        </div>
+      </section>
+      <section><b>Lemon</b></section>
+      <section><b>in Your</b></section>
+      <section><b>Tea.</b></section>
+      <section><b>Projects</b></section>
+      <section><b>My Work</b></section>
+      <section><b>AI Creativity</b></section>
+      <section><b>Lemon</b></section>
+      <section><b>in Your</b></section>
+      <section><b>Tea.</b></section>
+    </main>
+    <div class="edge" aria-hidden="true"></div>
+    <svg class="lens-defs" width="0" height="0" aria-hidden="true">
+      <defs>
+        <filter
+          id="stretchDown"
+          x="0"
+          y="0"
+          width="100%"
+          height="100%"
+          color-interpolation-filters="sRGB"
+        >
+          <feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="map"
+            scale="0"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+        <filter id="stretchUp" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feImage x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="map" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="map"
+            scale="0"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </defs>
+    </svg>
+    <script>
+      const $ = (q) => document.querySelector(q);
+      const reduce = false,
+        smooth = true;
+      let vw = innerWidth,
+        bend = 0,
+        velocity = 0;
+      const power = $('#power'),
+        hold = $('#hold'),
+        up = $('#up');
+
+      // რუკას მხოლოდ ერთხელ ვაგებთ. მისი მარცხენა და მარჯვენა მხარეები
+      // სურათის ცენტრიდან თანაბრად იშლება. სიმაღლე უცვლელი რჩება.
+      // One displacement map per direction. Each row samples the live backdrop
+      // symmetrically about its centre. Red moves pixels horizontally. Green stays neutral.
+      const lens = $('.edge');
+      const mapOut = $('#stretchDown feDisplacementMap');
+      const mapIn = $('#stretchUp feDisplacementMap');
+      function prepareMaps() {
+        const tile = document.createElement('canvas');
+        tile.width = 1024;
+        tile.height = 128;
+        const ctx = tile.getContext('2d');
+        const data = ctx.createImageData(tile.width, tile.height);
+        for (const [i, id] of ['stretchDown', 'stretchUp'].entries()) {
+          for (let y = 0; y < tile.height; y++) {
+            const t = i ? 1 - y / (tile.height - 1) : y / (tile.height - 1);
+            const ramp = t / (0.712 + 0.288 * t);
+            for (let x = 0; x < tile.width; x++) {
+              const at = 4 * (y * tile.width + x);
+              data.data[at] = Math.round(127.5 + 255 * ramp * (0.5 - x / (tile.width - 1)));
+              data.data[at + 1] = 128;
+              data.data[at + 3] = 255;
+            }
+          }
+          ctx.putImageData(data, 0, 0);
+          $('#' + id + ' feImage').setAttribute('href', tile.toDataURL());
+        }
+      }
+      if (!reduce) prepareMaps();
+      let activeLens = null;
+      function paintEdge(dt, dist) {
+        if (!smooth) return false;
+        const speed = (dist * 16.667) / dt;
+        // Damped spring with an analytic time step. The slider sets the maximum displacement.
+        const target = (Number(power.value) / 100) * Math.tanh(speed / 14);
+        const tau = 64,
+          decay = Math.exp(-dt / tau);
+        const offset = bend - target;
+        const c = velocity + offset / tau;
+        bend = target + (offset + c * dt) * decay;
+        velocity = (velocity - (c * dt) / tau) * decay;
+        if (Math.abs(bend) < 0.00022 && Math.abs(speed) < 0.02 && Math.abs(velocity) < 0.000012) {
+          bend = 0;
+          velocity = 0;
+          lens.classList.remove('active');
+          activeLens = null;
+          return false;
+        }
+        const upper = bend < 0;
+        const map = upper ? mapIn : mapOut;
+        if (activeLens !== map) {
+          activeLens = map;
+          lens.classList.toggle('upper', upper);
+          lens.classList.add('active');
+        }
+        map.setAttribute('scale', (Math.abs(bend) * vw).toFixed(3));
+        return true;
+      }
+
+      let last = 0,
+        previous = scrollY,
+        raf = 0;
+      function queue() {
+        if (!raf) raf = requestAnimationFrame(loop);
+      }
+      function loop(now) {
+        raf = 0;
+        const dt = now - last > 220 ? 16.667 : Math.min(68, Math.max(1, now - last));
+        last = now;
+        const dy = scrollY - previous;
+        previous = scrollY;
+        if (hold.checked) {
+          const map = up.checked ? mapIn : mapOut;
+          lens.classList.toggle('upper', up.checked);
+          lens.classList.toggle('active', power.value > 0);
+          map.setAttribute('scale', (Number(power.value) * vw) / 100);
+          bend = ((up.checked ? -1 : 1) * Number(power.value)) / 100;
+          activeLens = map;
+          velocity = 0;
+          return;
+        }
+        if (paintEdge(dt, dy)) queue();
+      }
+      window.addEventListener('scroll', queue, { passive: true });
+      window.addEventListener('resize', () => {
+        vw = innerWidth;
+        queue();
+      });
+      $('form').addEventListener('input', (e) => {
+        if (e.target === up) hold.checked = true;
+        $('output').textContent = power.value + '%';
+        queue();
+      });
+    </script>
+  </body>
+</html>
